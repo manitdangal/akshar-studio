@@ -95,6 +95,12 @@ def gpu_setup():
     return StreamingResponse(events(), media_type="text/event-stream", headers={"Cache-Control": "no-cache"})
 
 
+@app.get("/api/models")
+def local_models():
+    from asr import MODELS_DIR
+    return [d.name for d in MODELS_DIR.iterdir() if (d / "model.bin").exists()] if MODELS_DIR.is_dir() else []
+
+
 @app.get("/api/projects")
 def list_projects():
     items = []
@@ -207,7 +213,7 @@ def get_strip(pid: str, mid: str):
 # ---------------------------------------------------------------- captions
 
 @app.get("/api/project/{pid}/transcribe")
-def transcribe(pid: str, lang: str = "ne", model: str = "large-v3", task: str = "transcribe"):
+def transcribe(pid: str, lang: str = "ne", model: str = "large-v3", task: str = "transcribe", full: bool = False):
     d = _pdir(pid)
     if lang not in ("ne", "hi", "en", "auto"):
         raise HTTPException(400, "lang must be ne, hi, en or auto")
@@ -221,7 +227,7 @@ def transcribe(pid: str, lang: str = "ne", model: str = "large-v3", task: str = 
 
     def events():
         try:
-            for ev in transcribe_stream(pieces, lang, model, task):
+            for ev in transcribe_stream(pieces, lang, model, task, full):
                 yield f"data: {json.dumps(ev, ensure_ascii=False)}\n\n"
         except Exception as e:  # report to the UI instead of dropping the stream
             yield f"data: {json.dumps({'type': 'error', 'message': str(e)})}\n\n"

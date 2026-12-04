@@ -453,7 +453,7 @@ $('go').onclick = async () => {
   await save(true);
   const words = [];
   S.captions = []; refreshAll();
-  const q = new URLSearchParams({ lang: $('lang').value, model: $('model').value, task: $('task').value });
+  const q = new URLSearchParams({ lang: $('lang').value, model: $('model').value, task: $('task').value, full: $('full').checked });
   es = new EventSource(`/api/project/${S.pid}/transcribe?${q}`);
   $('go').textContent = 'Stop'; $('bar').style.width = '0';
   const finish = msg => { es?.close(); es = null; $('go').textContent = 'Generate captions'; $('status').textContent = msg; save(); };
@@ -758,6 +758,11 @@ function refreshAll() { renderTimeline(); renderLines(); renderInspector(); sele
 (async function boot() {
   await injectFontFaces();
   checkDevice();
+  // Use the fine-tuned Nepali model when it's installed; otherwise fall back to Large v3.
+  fetch('/api/models').then(r => r.json()).then(ms => {
+    const o = document.querySelector('#model option[value="nepali-codemix"]');
+    if (!ms.includes('nepali-codemix')) { o.textContent += ' (not installed)'; o.disabled = true; $('model').value = 'large-v3'; }
+  });
   renderDict();
   const items = await (await fetch('/api/projects')).json();
   const last = localStorage.getItem('akshar.last');

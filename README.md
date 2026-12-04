@@ -43,7 +43,14 @@ Build the .exe:
 
 ## Tips for the best Nepali captions
 
-- Use **Large v3** for Nepali. Smaller models often mishear Nepali or write it as Hindi.
+- **Best: "Nepali + English: best (fine-tuned)".** This is [ailabpvtltd/whisper-large-v3-turbo-nepali-english-codemix-asr](https://huggingface.co/ailabpvtltd/whisper-large-v3-turbo-nepali-english-codemix-asr), trained on Nepali mixed with English. It writes Nepali in Devanagari and English words in English, and the app turns that into Nepanglish. On its authors' test set it gets about 16% of words wrong, against over 100% for stock Whisper. Licence: CC BY-NC 4.0 (non-commercial use only). Install it once in a separate Python environment:
+  ```powershell
+  python -m venv conv; conv\Scripts\pip install ctranslate2 transformers torch
+  conv\Scripts\python tools\convert_nepali_model.py "$env:LOCALAPPDATA\AksharStudio\models"
+  ```
+  (When running from source, use `models` as the folder instead.)
+- Otherwise use **Large v3**. Smaller stock models often mishear Nepali or write it as Hindi.
+- If parts of the speech get no captions, tick **Don't skip any part**.
 - Set **Spoken language** to Nepali rather than "Detect".
 - Correct a few lines in Nepanglish mode: your fixes go into the dictionary and apply everywhere, in this video and later ones.
 - Got a Nepali fine-tuned Whisper model in CTranslate2 format? Put its folder in `models\<name>` (or `%LOCALAPPDATA%\AksharStudio\models\<name>` for the .exe) and type that name as the model.

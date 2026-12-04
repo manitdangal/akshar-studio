@@ -90,7 +90,12 @@ def _timeline_audio(pieces):
     return np.concatenate(out) if out else np.zeros(16000, dtype=np.float32)
 
 
-def transcribe_stream(pieces, lang: str, model: str, task: str):
+# Fine-tuned for Nepali-English code-mixed speech (Nepali in Devanagari, English in Latin).
+# Made with tools/convert_nepali_model.py; it was trained without prompts, so none is given.
+CODEMIX = "nepali-codemix"
+
+
+def transcribe_stream(pieces, lang: str, model: str, task: str, full: bool = False):
     yield {"type": "status", "message": f"Loading model {model}… (first time downloads it)"}
     m, device = _load(model)
     yield {"type": "status", "message": f"Transcribing on {device.upper()}…"}
@@ -99,10 +104,11 @@ def transcribe_stream(pieces, lang: str, model: str, task: str):
         language=None if lang == "auto" else lang,
         task=task,
         word_timestamps=True,
-        vad_filter=True,
-        vad_parameters={"min_silence_duration_ms": 400},
+        # Gentle voice detection: only long, clear silences are skipped ("full" skips nothing).
+        vad_filter=not full,
+        vad_parameters={"threshold": 0.3, "min_silence_duration_ms": 1200, "speech_pad_ms": 500},
         beam_size=5,
-        initial_prompt=PROMPTS.get(lang) if task == "transcribe" else None,
+        initial_prompt=PROMPTS.get(lang) if task == "transcribe" and model != CODEMIX else None,
         condition_on_previous_text=False,  # avoids repetition loops on low-resource languages
     )
     yield {"type": "info", "language": info.language, "duration": info.duration}

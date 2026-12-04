@@ -43,11 +43,12 @@
       <div class="field"><span>Captions in</span>
         <select id="task"><option value="transcribe">Same language as spoken</option><option value="translate">English translation</option></select></div>
       <div class="field"><span>Accuracy</span>
-        <select id="model"><option value="large-v3">Best: Large v3 (recommended for Nepali)</option><option value="medium">Balanced: Medium</option><option value="small">Fast: Small</option><option value="large-v3-turbo">Fast + good: Turbo (English/Hindi)</option></select></div>
+        <select id="model"><option value="nepali-codemix">Nepali + English: best (fine-tuned)</option><option value="large-v3">Best: Large v3 (recommended for Nepali)</option><option value="medium">Balanced: Medium</option><option value="small">Fast: Small</option><option value="large-v3-turbo">Fast + good: Turbo (English/Hindi)</option></select></div>
       <div class="field"><span>Script</span>
         <div class="seg" id="script"><button data-v="roman" class="on">Nepanglish</button><button data-v="deva">देवनागरी</button></div></div>
       <label class="check"><input type="checkbox" id="casual" checked> Casual spelling (ramro cha)</label>
       <label class="check"><input type="checkbox" id="learn" checked> Remember my spelling fixes</label>
+      <label class="check"><input type="checkbox" id="full"> Don't skip any part (if lines go missing)</label>
       <button class="primary wide" id="go">Generate captions</button>
       <div class="progress"><div id="bar"></div></div>
       <div class="status" id="status">Add a clip to the timeline, then generate.</div>
