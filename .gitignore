@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+build/
+dist/
+build.log
+projects/
+models/
+cuda/
+cuda_dl/
+*.log
+.claude/settings.local.json
+.claude/

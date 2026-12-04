@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Akshar Studio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="mark">अ</span><b>Akshar</b> Studio</div>
+  <input id="projName" class="projname" value="Untitled" spellcheck="false" title="Project name">
+  <div class="topmid">
+    <button class="ic" id="undo" title="Undo (Ctrl+Z)">↶</button>
+    <button class="ic" id="redo" title="Redo (Ctrl+Y)">↷</button>
+  </div>
+  <span class="badge" id="device">…</span>
+  <button class="export" id="exportBtn">⇪ Export</button>
+</header>
+
+<div class="work">
+  <nav class="rail" id="rail">
+    <button data-p="media" class="on"><i>▣</i><span>Media</span></button>
+    <button data-p="captions"><i>CC</i><span>Captions</span></button>
+    <button data-p="text"><i>T</i><span>Text</span></button>
+    <button data-p="templates"><i>✦</i><span>Templates</span></button>
+    <button data-p="dict"><i>अA</i><span>Dictionary</span></button>
+    <button data-p="projects"><i>☰</i><span>Projects</span></button>
+  </nav>
+
+  <aside class="panel">
+    <div class="pane on" id="p-media">
+      <div class="ph">Media</div>
+      <label class="import" id="drop"><input type="file" id="file" accept="video/*" multiple hidden>
+        <b>＋ Import</b><span>Drop videos here or click</span></label>
+      <div class="mgrid" id="mgrid"></div>
+    </div>
+
+    <div class="pane" id="p-captions">
+      <div class="ph">Auto captions</div>
+      <div class="field"><span>Spoken language</span>
+        <select id="lang"><option value="ne">Nepali (नेपाली)</option><option value="hi">Hindi (हिन्दी)</option><option value="en">English</option><option value="auto">Detect automatically</option></select></div>
+      <div class="field"><span>Captions in</span>
+        <select id="task"><option value="transcribe">Same language as spoken</option><option value="translate">English translation</option></select></div>
+      <div class="field"><span>Accuracy</span>
+        <select id="model"><option value="large-v3">Best: Large v3 (recommended for Nepali)</option><option value="medium">Balanced: Medium</option><option value="small">Fast: Small</option><option value="large-v3-turbo">Fast + good: Turbo (English/Hindi)</option></select></div>
+      <div class="field"><span>Script</span>
+        <div class="seg" id="script"><button data-v="roman" class="on">Nepanglish</button><button data-v="deva">देवनागरी</button></div></div>
+      <label class="check"><input type="checkbox" id="casual" checked> Casual spelling (ramro cha)</label>
+      <label class="check"><input type="checkbox" id="learn" checked> Remember my spelling fixes</label>
+      <button class="primary wide" id="go">Generate captions</button>
+      <div class="progress"><div id="bar"></div></div>
+      <div class="status" id="status">Add a clip to the timeline, then generate.</div>
+      <div class="ph sub">Lines <span class="dim" id="lineCount"></span></div>
+      <div id="lines"></div>
+    </div>
+
+    <div class="pane" id="p-text">
+      <div class="ph">Text</div>
+      <div class="hint">Click a style to add text at the playhead. Drag it on the video to move it.</div>
+      <div class="tgrid" id="textgrid"></div>
+    </div>
+
+    <div class="pane" id="p-templates">
+      <div class="ph">Caption templates</div>
+      <div class="tgrid" id="tgrid"></div>
+    </div>
+
+    <div class="pane" id="p-dict">
+      <div class="ph">Nepanglish dictionary</div>
+      <div class="hint">How a Devanagari word is written in Roman. Fixes you type in caption lines are saved here and applied everywhere.</div>
+      <div class="dictadd"><input id="dk" placeholder="फोन"><input id="dv" placeholder="phone"><button id="dadd">Add</button></div>
+      <input id="dfilter" placeholder="Search…">
+      <div id="dlist"></div>
+    </div>
+
+    <div class="pane" id="p-projects">
+      <div class="ph">Projects</div>
+      <button class="primary wide" id="newProj">＋ New project</button>
+      <div id="plist"></div>
+    </div>
+  </aside>
+
+  <section class="player">
+    <div class="pbar">
+      <select id="aspect" title="Canvas">
+        <option value="orig">Original</option><option value="9:16">9:16 Reels/TikTok</option><option value="16:9">16:9 YouTube</option>
+        <option value="1:1">1:1 Square</option><option value="4:5">4:5 Portrait</option>
+      </select>
+      <select id="fit"><option value="fit">Fit</option><option value="fill">Fill</option></select>
+      <input type="color" id="bg" value="#000000" title="Background">
+    </div>
+    <div class="viewport" id="viewport">
+      <div class="canvas" id="canvas">
+        <div id="videos"></div>
+        <div class="overlay" id="overlay"></div>
+        <div class="empty" id="empty">Import a video to start</div>
+      </div>
+    </div>
+    <div class="pctl">
+      <span id="tcur">00:00.00</span>
+      <button class="play" id="play">▶</button>
+      <span id="tdur" class="dim">00:00.00</span>
+    </div>
+  </section>
+
+  <aside class="inspector" id="inspector"></aside>
+</div>
+
+<section class="tl">
+  <div class="tlbar">
+    <button class="ic" id="split" title="Split at playhead (S)">✂</button>
+    <button class="ic" id="del" title="Delete selected (Del)">🗑</button>
+    <span class="dim small" id="selInfo"></span>
+    <span class="grow"></span>
+    <span class="dim small">−</span><input type="range" id="zoom" min="5" max="400" value="60"><span class="dim small">＋</span>
+  </div>
+  <div class="tlbody">
+    <div class="heads">
+      <div class="hrule"></div>
+      <div class="h text">T</div><div class="h cap">CC</div><div class="h vid">▣</div>
+    </div>
+    <div class="scroll" id="tlscroll">
+      <div class="inner" id="tlinner">
+        <div class="ruler" id="ruler"></div>
+        <div class="track text" id="trText"></div>
+        <div class="track cap" id="trCap"></div>
+        <div class="track vid" id="trVid"></div>
+        <div class="phead" id="phead"><div class="knob"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="modal" id="exportModal">
+  <div class="card">
+    <h3>Export video</h3>
+    <div class="field"><span>Resolution</span><div id="exRes" class="dim"></div></div>
+    <div class="field"><span>Frame rate</span><select id="exFps"><option>30</option><option>25</option><option>60</option><option>24</option></select></div>
+    <div class="field"><span>Quality</span><select id="exQ"><option value="high">High</option><option value="medium">Smaller file</option></select></div>
+    <div class="progress"><div id="exBar"></div></div>
+    <div class="status" id="exStatus"></div>
+    <div class="row end"><button id="exClose">Close</button><button id="exSrt">Download SRT</button><button class="primary" id="exGo">Export</button></div>
+  </div>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
